@@ -1,0 +1,39 @@
+#!/bin/sh
+
+set -eu
+
+if command -v nu >/dev/null; then
+  echo >&2 "Already installed nushell"
+  exit 0
+fi
+
+echo >&2 "Installing nushell"
+
+set -x
+
+# {{- if eq .chezmoi.os "darwin" }}
+export NONINTERACTIVE=1
+brew install --quiet nushell
+# {{- else if eq (get .chezmoi.osRelease "id") "alpine" }}
+sudo apk add --quiet nushell
+# {{- else if eq (get .chezmoi.osRelease "idLike") "arch" }} Archlinux/Manjaro
+sudo pacman --sync --noconfirm --quiet nushell
+# {{- else if eq (get .chezmoi.osRelease "idLike") "debian" }} Debian/Ubuntu
+export DEBIAN_FRONTEND=noninteractive
+if [ ! -f /etc/apt/trusted.gpg.d/fury-nushell.gpg ]; then
+  curl -fsSL https://apt.fury.io/nushell/gpg.key | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/fury-nushell.gpg
+fi
+if [ ! -f /etc/apt/sources.list.d/fury.list ]; then
+  echo "deb https://apt.fury.io/nushell/ /" | sudo tee /etc/apt/sources.list.d/fury.list
+  sudo apt-get update --quiet >/dev/null
+fi
+sudo apt-get install --quiet --yes nushell >/dev/null
+# {{- else if eq (env "HOME") "/data/data/com.termux/files/home" }}
+apt-get install --quiet --yes nushell >/dev/null
+# {{- else }}
+echo >&2 'Unknown OS: {{ .chezmoi.os }} {{ (get .chezmoi.osRelease "id") }}'
+# {{- end }}
+
+set +x
+
+echo >&2 "Installed nushell"

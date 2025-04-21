@@ -1,0 +1,68 @@
+#!/bin/sh
+
+# Alternatives:
+# https://github.com/nushell/nu_scripts/tree/main/custom-completions
+# https://github.com/sigoden/argc-completions
+
+set -eu
+
+if command -v carapace >/dev/null; then
+  echo >&2 "Already installed carapace"
+  exit 0
+fi
+
+VERSION=1.3.0
+OS="{{ .chezmoi.os }}"
+if [ "$HOME" = /data/data/com.termux/files/home ]; then
+  OS=termux
+fi
+ARCH="{{ .chezmoi.arch }}"
+BASE_URL="https://github.com/carapace-sh/carapace-bin/releases/download/v$VERSION"
+NAME="carapace-bin_${VERSION}_${OS}_${ARCH}"
+
+BIN_DIR="$HOME/.local/bin"
+
+echo >&2 "Installing carapace"
+
+# {{- if eq .chezmoi.os "darwin" }}
+export NONINTERACTIVE=1
+
+set -x
+
+brew install --quiet carapace
+# {{- else if eq (get .chezmoi.osRelease "id") "alpine" }}
+set -x
+
+curl "$BASE_URL/carapace-bin_${VERSION}_linux_$ARCH.apk" -LSso /tmp/carapace.apk
+sudo apk add --allow-untrusted --quiet /tmp/carapace.apk
+# {{- else if eq (get .chezmoi.osRelease "idLike") "arch" }} Archlinux/Manjaro
+set -x
+
+sudo yay --sync --needed --noconfirm --quiet carapace-bin
+# {{- else if eq (get .chezmoi.osRelease "idLike") "debian" }} Debian/Ubuntu
+export DEBIAN_FRONTEND=noninteractive
+
+set -x
+
+curl "$BASE_URL/carapace-bin_${VERSION}_linux_$ARCH.deb" -LSso /tmp/carapace.deb
+sudo apt-get install --quiet --yes /tmp/carapace.deb
+# {{- else }}
+# https://github.com/carapace-sh/carapace-bin/releases
+URL="$BASE_URL/$NAME.tar.gz"
+OUT="/tmp/$NAME.tar.gz"
+BIN="/tmp/$NAME/carapace"
+if [ "$OS" = termux ]; then
+  BIN="/tmp/carapace"
+fi
+
+set -x
+
+curl "$URL" -LSso "$OUT"
+tar -xzf "$OUT" -C /tmp
+mv "$BIN" "$BIN_DIR/carapace"
+chmod +x "$BIN_DIR/carapace"
+# {{- end }}
+
+set +x
+
+echo >&2 "Installed carapace"

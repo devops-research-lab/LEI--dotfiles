@@ -1,0 +1,11 @@
+# Disguise as IE 9 on Windows 7
+user_agent = Mozilla/5.0 (compatible; MSIE 9.0; Windows NT 6.1; Trident/5.0)
+
+# Wait 60 seconds before timing out
+timeout = 60 # Default: 15 minutes
+
+# Retry a few times when a download fails
+tries = 3 # Default: 20
+
+# Retry even when the connection was refused
+retry_connrefused = on

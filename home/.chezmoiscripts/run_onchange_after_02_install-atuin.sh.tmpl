@@ -1,0 +1,56 @@
+#!/bin/sh
+
+set -eu
+
+# https://docs.atuin.sh/guide/installation/
+
+if command -v atuin >/dev/null; then
+  echo >&2 "Already installed atuin"
+  exit 0
+fi
+
+echo >&2 "Installing atuin"
+
+# {{- if eq .chezmoi.os "darwin" }}
+export NONINTERACTIVE=1
+
+set -x
+
+brew install --quiet atuin
+# {{- else if eq (get .chezmoi.osRelease "idLike") "arch" }} Archlinux/Manjaro
+
+set -x
+
+sudo pacman --sync --noconfirm --quiet atuin
+# {{- else }}
+# # Ensure cargo is available
+# # shellcheck disable=SC1090
+# . ~/.cargo/env
+# # Requires build-essential on Debian
+# cargo install --quiet atuin
+# https://github.com/atuinsh/atuin/releases
+ARCH='{{ if eq .chezmoi.arch "amd64" }}x86_64{{ else }}{{ .chezmoi.arch }}{{ end }}'
+OS=unknown-linux
+NAME="atuin-$ARCH-$OS"
+if ! command -v ldd >/dev/null || grep -Fq musl "$(which ldd)"; then
+  NAME="$NAME-musl"
+else
+  NAME="$NAME-gnu"
+fi
+URL="https://github.com/atuinsh/atuin/releases/download/v18.5.0/$NAME.tar.gz"
+OUT="/tmp/$NAME.tar.gz"
+BIN="/tmp/$NAME/atuin"
+
+BIN_DIR="$HOME/.local/bin"
+
+set -x
+
+curl "$URL" -LSso "$OUT"
+tar -xzf "$OUT" -C /tmp
+mv "$BIN" "$BIN_DIR/atuin"
+chmod +x "$BIN_DIR/atuin"
+# {{- end }}
+
+set +x
+
+echo >&2 "Installed atuin"

@@ -1,0 +1,38 @@
+#!/bin/sh
+
+set -eu
+
+# https://docs.helix-editor.com/package-managers.html#ubuntu-ppa
+
+if command -v hx >/dev/null; then
+  echo >&2 "Already installed helix"
+  exit 0
+fi
+
+echo >&2 "Installing helix"
+
+set -x
+
+# {{- if eq .chezmoi.os "darwin" }}
+export NONINTERACTIVE=1
+brew install --quiet helix
+# {{- else if eq (get .chezmoi.osRelease "id") "alpine" }}
+sudo apk add --quiet helix tree-sitter-grammars
+# {{- else if eq (get .chezmoi.osRelease "idLike") "arch" }}
+sudo pacman --sync --noconfirm --quiet helix
+# {{- else if eq (get .chezmoi.osRelease "idLike") "debian" }}
+export DEBIAN_FRONTEND=noninteractive
+sudo apt-get install --quiet --yes software-properties-common >/dev/null
+sudo add-apt-repository --yes ppa:maveonair/helix-editor
+sudo apt-get update --quiet >/dev/null
+sudo apt-get install --quiet --yes helix >/dev/null
+sudo update-alternatives --set editor /usr/bin/hx
+# {{- else if eq (env "HOME") "/data/data/com.termux/files/home" }}
+apt-get install --quiet --yes helix helix-grammars
+# {{- else }}
+echo >&2 'Unknown OS: {{ .chezmoi.os }} {{ (get .chezmoi.osRelease "id") }}'
+# {{- end }}
+
+set +x
+
+echo >&2 "Installed helix"

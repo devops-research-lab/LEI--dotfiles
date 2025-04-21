@@ -1,0 +1,17 @@
+[tools]
+# chezmoi = "latest"
+direnv = "latest"
+ghq = "latest"
+go = "latest"
+jq = "latest"
+ripgrep = "latest"
+shfmt = "latest"
+
+{{- if ne (get .chezmoi.osRelease "id") "alpine" }}
+fd = "latest"
+node = "latest"
+shellcheck = "latest"
+starship = "latest"
+yq = "latest"
+zoxide = "latest"
+{{- end }}

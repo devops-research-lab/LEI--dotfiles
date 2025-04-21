@@ -1,0 +1,59 @@
+# https://github.com/chezmoi/dotfiles/blob/master/.chezmoi.yaml.tmpl
+{{- /* Checks if running interactively, which is not the case for GitHub Codespaces */ -}}
+{{- $codespaces:= env "CODESPACES" | not | not -}}
+{{- $interactive := stdinIsATTY -}}
+
+{{- $name := "Your Name" -}}
+{{- $email := "your@email.com" -}}
+
+{{- if hasKey . "name" -}}
+{{-   $name = .name -}}
+{{- else if (env "GIT_CONFIG_USER_NAME") -}}
+{{-   $name = env "GIT_CONFIG_USER_NAME" -}}
+{{- else if $interactive -}}
+{{-   $name = promptString "name" $name -}}
+{{- end -}}
+
+{{- if hasKey . "email" -}}
+{{-   $email = .email -}}
+{{- else if (env "GIT_CONFIG_USER_EMAIL") -}}
+{{-   $email = env "GIT_CONFIG_USER_EMAIL" -}}
+{{- else if $interactive -}}
+{{-   $email = promptString "email" $email -}}
+{{- end -}}
+
+{{- if $interactive -}}
+{{-   writeToStdout "💡 Tip: you can re-enter your name and email with `chezmoi init --data=false`.\n" -}}
+{{- end -}}
+
+sourceDir: {{ .chezmoi.sourceDir | quote }}
+
+data:
+  codespaces: {{ $codespaces }}
+  name: {{ $name | quote }}
+  email: {{ $email | quote }}
+  features:
+    bash: true
+    ghostty: true
+    git: true
+    go: true # false
+    helix: true
+    mise: true
+    node: true
+    nushell: true
+    rust: true # false
+    sql: false
+    zsh: true
+
+env: {}
+
+scriptEnv:
+  # PATH: "{{ env "PATH" }}:{{ env "HOME" }}/.local/bin"
+{{- if eq .chezmoi.os "darwin" }}
+  NONINTERACTIVE: "1"
+{{- else if eq (get .chezmoi.osRelease "idLike") "debian" }}
+  DEBIAN_FRONTEND: noninteractive
+{{- end }}
+
+# Files and directories not group writeable
+umask: 0o022

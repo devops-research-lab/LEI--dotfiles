@@ -1,0 +1,52 @@
+#!/bin/sh
+
+# https://mise.jdx.dev/installing-mise.html
+
+set -eu
+
+# TODO: hash of tools
+# config.toml hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+
+# {{- if eq .chezmoi.os "darwin" }}
+OS=macos
+# {{- else }}
+OS="{{ .chezmoi.os }}"
+# {{- end }}
+
+# {{- if eq .chezmoi.arch "amd64" }}
+ARCH=x64
+# {{- else if eq .chezmoi.arch "arm" }}
+ARCH=arm64
+# {{- else }}
+ARCH="{{ .chezmoi.arch }}"
+# {{- end }}
+if ! command -v ldd >/dev/null || grep -Fq musl "$(which ldd)"; then
+  ARCH="$ARCH-musl"
+fi
+
+BIN_DIR="$HOME/.local/bin"
+
+# TODO: reuse in install.sh
+if ! command -v mise >/dev/null; then
+  echo >&2 "Installing mise"
+  # {{- if eq .chezmoi.os "darwin" }}
+  export NONINTERACTIVE=1
+  brew install --quiet mise
+  # {{- else if eq (get .chezmoi.osRelease "id") "alpine" }}
+  sudo apk add --quiet mise
+  # {{- else }}
+  set -x
+  curl "https://mise.jdx.dev/mise-latest-$OS-$ARCH" -LSso "$BIN_DIR/mise"
+  chmod +x "$BIN_DIR/mise"
+  set +x
+  # {{- end }}
+  echo >&2 "Installed mise"
+else
+  echo >&2 "Already installed mise"
+fi
+
+echo >&2 "Installing tools"
+set -x
+mise install --quiet
+set +x
+echo >&2 "Installed tools"

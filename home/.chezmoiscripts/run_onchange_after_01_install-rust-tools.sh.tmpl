@@ -1,0 +1,54 @@
+#!/bin/sh
+
+# https://forge.rust-lang.org/infra/other-installation-methods.html#other-ways-to-install-rustup
+
+set -eu
+
+if command -v cargo >/dev/null; then
+  echo >&2 "Already installed rust"
+  exit 0
+fi
+
+echo >&2 "Installing rust"
+
+ARCH='{{ if eq .chezmoi.arch "amd64" }}x86_64{{ else }}{{ .chezmoi.arch }}{{ end }}'
+# {{- if eq .chezmoi.os "darwin" }}
+OS="{{ .chezmoi.os }}"
+# {{- else }}
+OS=unknown-linux
+# {{- end }}
+# LIB='-{{ if ne (get .chezmoi.osRelease "id") "alpine" }}gnu{{ else }}musl{{ end }}'
+NAME="$ARCH-$OS"
+if ! command -v ldd >/dev/null || grep -Fq musl "$(which ldd)"; then
+  NAME="$NAME-musl"
+else
+  NAME="$NAME-gnu"
+fi
+
+BIN_DIR="$HOME/.local/bin"
+
+BIN="$BIN_DIR/rustup-init"
+
+set -x
+
+# curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+#   | sh -s -- --component rust-analyzer --quiet -y
+
+curl "https://static.rust-lang.org/rustup/dist/$NAME/rustup-init" -LSso "$BIN"
+chmod +x "$BIN"
+"$BIN" --component rust-analyzer --no-modify-path --quiet -y
+
+# rustup component add rust-analyzer
+
+# if ! command -v cargo >/dev/null; then
+#   source ~/.cargo/env
+# fi
+
+# if ! command -v taplo >/dev/null; then
+#   source "$HOME/.cargo/env"
+#   cargo install taplo-cli --locked --features lsp --quiet
+# fi
+
+set +x
+
+echo >&2 "Installed rust"

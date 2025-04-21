@@ -1,0 +1,100 @@
+# https://www.chezmoi.io/reference/special-files/chezmoiignore/
+
+{{- if ne .email "firstname.lastname@company.com" }}
+# Ignore .company-directory unless configured with a company email
+.company-directory # note that the pattern is not dot_company-directory
+{{- end }}
+
+{{- if ne .email "me@home.org" }}
+.personal-file
+{{- end }}
+
+{{- $bash := .features.bash }}
+{{- $ghostty := .features.ghostty }}
+{{- $git := .features.git }}
+{{- $go := .features.go }}
+{{- $helix := .features.helix }}
+{{- $mise := .features.mise }}
+{{- $node := .features.node }}
+{{- $nushell := .features.nushell }}
+{{- $rust := .features.rust }}
+{{- $sql := .features.sql }}
+{{- $zsh := .features.zsh }}
+
+{{- if eq (get .chezmoi.osRelease "id") "alpine" }}
+# Alpine
+{{- $ghostty = false }}
+{{- else if eq (get .chezmoi.osRelease "idLike") "arch" }}
+# Archlinux/Manjaro
+{{- $bash = false }}
+{{- $git = false }}
+{{- $zsh = false }}
+.inputrc
+{{- else if eq (env "HOME") "/data/data/com.termux/files/home" }}
+# Termux
+{{- $ghostty = false }}
+{{- $go = false }}
+{{- $mise = false }}
+{{- $node = false }}
+{{- $rust = false }}
+{{- end }}
+
+{{- if .codespaces }}
+{{- $ghostty = false -}}
+{{- end }}
+
+{{- if not $bash }}
+.bashrc
+.config/bash/
+{{- end }}
+
+{{- if not $zsh }}
+.config/zsh/
+.zshrc
+{{- end }}
+
+{{- if and (not $bash) (not $zsh) }}
+.config/sh/
+{{- end }}
+
+{{- if not $ghostty }}
+.chezmoiscripts/02_install-ghostty.sh
+.config/ghostty/
+{{- end }}
+
+{{- if not $git }}
+.config/git/
+.gitconfig
+{{- end }}
+
+{{- if not $go }}
+.chezmoiscripts/02_install-go-tools.sh
+{{- end }}
+
+{{- if not $helix }}
+.chezmoiscripts/01_install-helix.sh
+.config/helix/
+{{- end }}
+
+{{- if not $mise }}
+.chezmoiscripts/01_install-mise.sh
+.config/mise/
+{{- end }}
+
+{{- if not $node }}
+.chezmoiscripts/02_install-node-tools.sh
+.npmrc
+{{- end }}
+
+{{- if not $nushell }}
+.chezmoiscripts/02_install-nushell.sh
+.config/nushell/
+{{- end }}
+
+{{- if not $rust }}
+.chezmoiscripts/01_install-rust-tools.sh
+{{- end }}
+
+{{- if not $sql }}
+# TODO: .chezmoiscripts/02_install-sql-tools.sh
+{{- end }}
