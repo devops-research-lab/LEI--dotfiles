@@ -1,11 +1,4 @@
----
-# https://github.com/chezmoi/dotfiles/blob/master/.github/workflows/ci.yaml
 name: ci
-
-on:
-  push:
-  pull_request:
-
 jobs:
   clone-and-install:
     runs-on: ubuntu-latest
@@ -14,7 +7,11 @@ jobs:
       env:
         CODESPACES: true
     steps:
-      - uses: actions/checkout@v2
-      - run: ./install.sh
-      - name: chezmoi data
-        run: '"$HOME/.local/bin/chezmoi" data'
+    - uses: actions/checkout@v2
+    - run: ./install.sh
+    - name: chezmoi data
+      run: '"$HOME/.local/bin/chezmoi" data'
+'on':
+  push: null
+  pull_request: null
+  workflow_dispatch: null
